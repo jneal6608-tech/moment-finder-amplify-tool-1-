@@ -101,6 +101,15 @@ class Ledger:
 
 
 _client = None
+# ANTHROPIC_API_KEY on Apify. Cloud dev sessions withhold that name from the shell, so there it is MF_ANTHROPIC_API_KEY.
+KEY_VARS = ("ANTHROPIC_API_KEY", "MF_ANTHROPIC_API_KEY")
+
+
+def api_key() -> str:
+    for name in KEY_VARS:
+        if key := os.environ.get(name, "").strip():
+            return key
+    raise ConfigError(f"Anthropic API key missing (set {' or '.join(KEY_VARS)})")
 
 
 def _get_client():
@@ -108,7 +117,7 @@ def _get_client():
     if _client is None:
         import anthropic
 
-        kwargs = {}
+        kwargs = {"api_key": api_key()}
         if proxy := os.environ.get("MF_ANTHROPIC_PROXY"):  # local dev only: route through an HTTPS proxy
             kwargs["http_client"] = anthropic.DefaultHttpxClient(proxy=proxy)
         _client = anthropic.Anthropic(max_retries=3, timeout=120, **kwargs)
@@ -138,7 +147,7 @@ def find_candidates(prompt: str, ledger: Ledger, fixtures: Fixtures | None = Non
             output_config={"effort": EFFORT}, output_format=FoundMoments,
         )
     except anthropic.AuthenticationError as e:
-        raise ConfigError("Anthropic API key missing or invalid (set ANTHROPIC_API_KEY)") from e
+        raise ConfigError("Anthropic API key rejected (check ANTHROPIC_API_KEY / MF_ANTHROPIC_API_KEY)") from e
     ledger.add(resp.usage.input_tokens, resp.usage.output_tokens)
     if resp.stop_reason in ("refusal", "max_tokens") or resp.parsed_output is None:
         ledger.notes.append(f"chunk skipped: stop_reason={resp.stop_reason}")

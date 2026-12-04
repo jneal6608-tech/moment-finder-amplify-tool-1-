@@ -80,3 +80,19 @@ def test_read_settings():
         read_settings({"videoUrls": []})
     with pytest.raises(ValueError, match="smaller"):
         read_settings({"videoUrls": ["a"], "minClipSeconds": 60, "maxClipSeconds": 30})
+
+
+def test_missing_api_key_is_a_config_error_not_a_video_failure(monkeypatch):
+    for name in llm.KEY_VARS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(llm, "_client", None)
+    with pytest.raises(llm.ConfigError, match="key missing"):
+        llm.find_candidates("x" * 3000, llm.Ledger())  # raises before any network use
+
+
+def test_api_key_falls_back_to_mf_variable(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("MF_ANTHROPIC_API_KEY", "sk-ant-test-dummy")
+    assert llm.api_key() == "sk-ant-test-dummy"
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-primary")
+    assert llm.api_key() == "sk-ant-primary"
