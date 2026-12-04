@@ -1,0 +1,11 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Moment Finder output",
+  "properties": {
+    "moments": {
+      "type": "string",
+      "title": "Clip moments",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=moments"
+    }
+  }
+}

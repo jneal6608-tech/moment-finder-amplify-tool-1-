@@ -1,0 +1,55 @@
+{
+  "title": "Moment Finder input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "videoUrls": {
+      "title": "YouTube video URLs",
+      "type": "array",
+      "description": "One or more YouTube video links (watch, youtu.be, Shorts or live links). The video needs captions (auto-captions are fine).",
+      "editor": "stringList",
+      "prefill": ["https://www.youtube.com/watch?v=iG9CE55wbtY"]
+    },
+    "clipsPerVideo": {
+      "title": "Clips per video",
+      "type": "integer",
+      "description": "How many moments to return for each video, best first.",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 20
+    },
+    "minClipSeconds": {
+      "title": "Shortest clip (seconds)",
+      "type": "integer",
+      "description": "Clips shorter than this are extended to the nearest sentence.",
+      "default": 20,
+      "minimum": 5,
+      "maximum": 180,
+      "unit": "seconds"
+    },
+    "maxClipSeconds": {
+      "title": "Longest clip (seconds)",
+      "type": "integer",
+      "description": "Clips are cut to stay under this length. 60 fits Shorts, Reels and TikTok.",
+      "default": 60,
+      "minimum": 10,
+      "maximum": 300,
+      "unit": "seconds"
+    },
+    "language": {
+      "title": "Caption language",
+      "type": "string",
+      "description": "Two-letter caption language code, e.g. en, es, de. Leave empty to use the video's own language.",
+      "editor": "textfield"
+    },
+    "proxyConfiguration": {
+      "title": "Proxy",
+      "type": "object",
+      "description": "Proxy used to read captions from YouTube.",
+      "editor": "proxy",
+      "default": { "useApifyProxy": false },
+      "sectionCaption": "Advanced"
+    }
+  },
+  "required": ["videoUrls"]
+}

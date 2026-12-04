@@ -1,0 +1,28 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "moments": {
+      "title": "Clip moments",
+      "transformation": {
+        "fields": ["videoTitle", "rank", "start", "end", "duration", "score", "title", "quote", "reason", "videoUrl", "error"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "videoTitle": { "label": "Video" },
+          "rank": { "label": "#", "format": "number" },
+          "start": { "label": "Start (s)", "format": "number" },
+          "end": { "label": "End (s)", "format": "number" },
+          "duration": { "label": "Length (s)", "format": "number" },
+          "score": { "label": "Score", "format": "number" },
+          "title": { "label": "Hook" },
+          "quote": { "label": "Quote" },
+          "reason": { "label": "Why it works" },
+          "videoUrl": { "label": "Link", "format": "link" },
+          "error": { "label": "Error" }
+        }
+      }
+    }
+  }
+}

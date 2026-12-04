@@ -1,0 +1,12 @@
+{
+  "actorSpecification": 1,
+  "name": "moment-finder",
+  "title": "Moment Finder: YouTube Clip & Highlight Finder",
+  "description": "Paste a YouTube link, get the best short-clip moments: start/end times, a score, a hook title, the exact quote and why it works. For TikTok, Shorts and Reels.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": { "dataset": "./dataset_schema.json" },
+  "dockerfile": "../Dockerfile"
+}
