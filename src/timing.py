@@ -38,11 +38,15 @@ def fmt_ts(t: float) -> str:
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
-def chunks(duration_s: float, chunk_s: float = CHUNK_S, overlap_s: float = OVERLAP_S) -> list[tuple[float, float]]:
-    """Overlapping windows covering the whole video, so a moment on a boundary is seen whole at least once."""
+def chunks(duration_s: float, chunk_s: float = CHUNK_S, overlap_s: float = OVERLAP_S,
+           min_tail_s: float = 0.0) -> list[tuple[float, float]]:
+    """Overlapping windows covering the whole video, so a moment on a boundary is seen whole at least once.
+    A leftover tail shorter than min_tail_s is folded into the last window instead of getting its own."""
     out, start = [], 0.0
     while start < duration_s:
         end = min(duration_s, start + chunk_s)
+        if duration_s - end < min_tail_s:
+            end = duration_s
         out.append((start, end))
         if end >= duration_s:
             break

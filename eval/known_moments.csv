@@ -1,0 +1,3 @@
+video_url,start,end,source,notes
+https://www.youtube.com/watch?v=EXAMPLE_ID,1:23,1:58,creator_clip,"Example row: delete me. Times as m:ss, h:mm:ss or seconds"
+https://www.youtube.com/watch?v=EXAMPLE_ID,14:05,14:40,most_replayed,"Example row: a second known moment for the same video"

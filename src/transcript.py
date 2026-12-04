@@ -190,7 +190,7 @@ def _ydl_opts(proxy_url: str | None) -> dict:
 
 
 def fetch_video(url: str, language: str | None = None, proxy_url: str | None = None,
-                fixtures: Fixtures | None = None, attempts: int = 2) -> VideoData:
+                fixtures: Fixtures | None = None, attempts: int = 3) -> VideoData:
     vid = video_id(url)
     key = f"{vid}.{(language or 'auto').lower()}"
     if fixtures and (cached := fixtures.get("transcripts", key)):
@@ -205,6 +205,11 @@ def fetch_video(url: str, language: str | None = None, proxy_url: str | None = N
                 info = ydl.extract_info(f"https://www.youtube.com/watch?v={vid}", download=False)
                 if info.get("live_status") in ("is_live", "is_upcoming"):
                     raise VideoError("live", "This video is live or hasn't started yet. Run it after the stream ends.")
+                if not info.get("subtitles") and not info.get("automatic_captions") and attempt + 1 < attempts:
+                    # YouTube sometimes answers with no caption tracks at all; usually transient, so retry
+                    log.info("No caption tracks listed for %s; retrying", vid)
+                    time.sleep(2 * (attempt + 1))
+                    continue
                 kind, lang, cap_url = pick_track(info, language)
                 data = json.loads(ydl.urlopen(cap_url).read())
             break

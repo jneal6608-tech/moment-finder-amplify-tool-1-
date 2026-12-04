@@ -13,6 +13,7 @@ from .transcript import VideoData, VideoError
 
 REACTION_TAIL_S = 3.0  # laughter/applause lands just after the line
 UPFRONT_SHARE_OF_CAP = 0.6
+MIN_TAIL_S = 5 * 60  # don't spend a Claude call on a short leftover tail
 
 
 @dataclass
@@ -67,7 +68,7 @@ def reaction_strength(video: VideoData, start: float, end: float) -> float | Non
 
 def plan_prompts(video: VideoData, want: int, length: tuple[int, int]) -> list[str]:
     per_chunk = max(3, min(8, want + 2))
-    return [chunk_prompt(video, a, b, per_chunk, length) for a, b in chunks(video.duration)
+    return [chunk_prompt(video, a, b, per_chunk, length) for a, b in chunks(video.duration, min_tail_s=MIN_TAIL_S)
             if len(words_between(video.words, a, b)) >= 20]
 
 

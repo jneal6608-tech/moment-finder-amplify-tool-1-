@@ -23,6 +23,8 @@ def test_chunks_cover_video_with_overlap():
     cs = chunks(3000)
     assert cs[0] == (0.0, 1200) and cs[1][0] == 1080 and cs[-1][1] == 3000
     assert chunks(0) == []
+    assert chunks(1203, min_tail_s=300) == [(0.0, 1203)]
+    assert len(chunks(1600, min_tail_s=300)) == 2
 
 
 def test_iou():
