@@ -1,0 +1,81 @@
+{
+ "model": "claude-haiku-5-5",
+ "prompt_version": "p1",
+ "usage": {
+  "input_tokens": 8756,
+  "output_tokens": 775
+ },
+ "moments": [
+  {
+   "start_s": 335.7,
+   "end_s": 362.5,
+   "title": "Kids aren't frightened of being wrong, adults are",
+   "reason": "A clear claim about children and mistakes is built up and then resolved with a concrete insight about lost creative capacity.",
+   "shareability": 0.7,
+   "hook": 0.6,
+   "payoff": 0.7,
+   "standalone": 0.8
+  },
+  {
+   "start_s": 379.3,
+   "end_s": 392.0,
+   "title": "We don't grow into creativity, we get educated out of it",
+   "reason": "A quoted Picasso line leads into a memorable thesis that stands alone without the rest of the talk.",
+   "shareability": 0.7,
+   "hook": 0.6,
+   "payoff": 0.7,
+   "standalone": 0.85
+  },
+  {
+   "start_s": 225.0,
+   "end_s": 248.6,
+   "title": "A girl draws God: they will in a minute",
+   "reason": "A short story with a surprising twist line gives a complete, self-contained payoff.",
+   "shareability": 0.75,
+   "hook": 0.7,
+   "payoff": 0.8,
+   "standalone": 0.9
+  },
+  {
+   "start_s": 1018.7,
+   "end_s": 1061.9,
+   "title": "Gillian wasn't sick, she was a dancer",
+   "reason": "A story of a misdiagnosed child who became a successful dancer has a clear reveal and satisfying ending.",
+   "shareability": 0.8,
+   "hook": 0.7,
+   "payoff": 0.85,
+   "standalone": 0.85
+  },
+  {
+   "start_s": 553.8,
+   "end_s": 577.0,
+   "title": "Schools educate us from the waist up",
+   "reason": "A vivid metaphor about school focusing on the head is a quick, memorable insight.",
+   "shareability": 0.6,
+   "hook": 0.55,
+   "payoff": 0.6,
+   "standalone": 0.7
+  },
+  {
+   "start_s": 1107.1,
+   "end_s": 1125.4,
+   "title": "If all humans disappeared, life would flourish",
+   "reason": "A quoted Jonas Salk line with a provocative contrast gives a strong, self-contained reflection.",
+   "shareability": 0.6,
+   "hook": 0.6,
+   "payoff": 0.65,
+   "standalone": 0.75
+  },
+  {
+   "start_s": 136.9,
+   "end_s": 157.9,
+   "title": "Kids starting school will retire in 2065",
+   "reason": "A concrete framing of an unpredictable future makes a clear, provocative point about education.",
+   "shareability": 0.55,
+   "hook": 0.6,
+   "payoff": 0.5,
+   "standalone": 0.7
+  }
+ ],
+ "prompt_head": "Video title: Do schools kill creativity? | Sir Ken Robinson | TED\nClip length range: 20-60 seconds\nPick up to 7 moments between 0s and 1203s.\n\nTranscript:\n[27.1] Good morning.\n[28.4] How are you?\n[29.7] Good.\n[31.1] It's been great, hasn't it?\n[33.4] I've been blown away by the whole thing.\n[35.8] I"
+}

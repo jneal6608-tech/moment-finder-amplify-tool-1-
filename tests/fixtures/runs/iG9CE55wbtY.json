@@ -1,0 +1,158 @@
+{
+ "input": {
+  "videoUrls": [
+   "https://www.youtube.com/watch?v=iG9CE55wbtY"
+  ]
+ },
+ "note": "Recorded live with `MF_FIXTURES=record apify run` (real Claude call). Ledger is the live run's; on replay replayedCalls equals calls.",
+ "rows": [
+  {
+   "videoUrl": "https://www.youtube.com/watch?v=iG9CE55wbtY",
+   "videoTitle": "Do schools kill creativity? | Sir Ken Robinson | TED",
+   "rank": 1,
+   "start": 224.85,
+   "end": 251.27,
+   "duration": 26.42,
+   "score": 0.793,
+   "title": "A girl draws God: they will in a minute",
+   "quote": "I heard a great story recently -- I love telling it -- of a little girl who was in a drawing lesson. She was six, and she was at the back, drawing, and the teacher said this girl hardly ever paid attention, and in this drawing lesson, she did. The teacher was fascinated. She went over to her, and she said, \"What are you drawing?\" And the girl said, \"I'm drawing a picture of God.\" And the teacher said, \"But nobody knows what God looks like.\" And the girl said, \"They will in a minute.\"",
+   "reason": "A short story with a surprising twist line gives a complete, self-contained payoff.",
+   "signals": {
+    "shareability": 0.834,
+    "contextNeeded": 0.1,
+    "signals": {
+     "claude": 0.75,
+     "replay": 0.98,
+     "reaction": 0.5,
+     "hook": 0.7,
+     "payoff": 0.8
+    },
+    "missing": []
+   },
+   "clipUrl": "https://youtu.be/iG9CE55wbtY?t=224",
+   "startTimestamp": "3:44",
+   "captions": "manual"
+  },
+  {
+   "videoUrl": "https://www.youtube.com/watch?v=iG9CE55wbtY",
+   "videoTitle": "Do schools kill creativity? | Sir Ken Robinson | TED",
+   "rank": 2,
+   "start": 335.55,
+   "end": 366.13,
+   "duration": 30.58,
+   "score": 0.612,
+   "title": "Kids aren't frightened of being wrong, adults are",
+   "quote": "What these things have in common is that kids will take a chance. If they don't know, they'll have a go. Am I right? They're not frightened of being wrong. I don't mean to say that being wrong is the same thing as being creative. What we do know is, if you're not prepared to be wrong, you'll never come up with anything original -- if you're not prepared to be wrong. And by the time they get to be adults, most kids have lost that capacity. They have become frightened of being wrong. And we run our companies like",
+   "reason": "A clear claim about children and mistakes is built up and then resolved with a concrete insight about lost creative capacity.",
+   "signals": {
+    "shareability": 0.695,
+    "contextNeeded": 0.2,
+    "signals": {
+     "claude": 0.7,
+     "replay": 1.0,
+     "reaction": 0.0,
+     "hook": 0.6,
+     "payoff": 0.7
+    },
+    "missing": []
+   },
+   "clipUrl": "https://youtu.be/iG9CE55wbtY?t=335",
+   "startTimestamp": "5:35",
+   "captions": "manual"
+  },
+  {
+   "videoUrl": "https://www.youtube.com/watch?v=iG9CE55wbtY",
+   "videoTitle": "Do schools kill creativity? | Sir Ken Robinson | TED",
+   "rank": 3,
+   "start": 1018.52,
+   "end": 1066.81,
+   "duration": 48.29,
+   "score": 0.569,
+   "title": "Gillian wasn't sick, she was a dancer",
+   "quote": "Lynne, Gillian isn't sick. She's a dancer. Take her to a dance school.\" I said, \"What happened?\" She said, \"She did. I can't tell you how wonderful it was. We walked in this room, and it was full of people like me -- people who couldn't sit still, people who had to move to think.\" Who had to move to think. They did ballet, they did tap, jazz; they did modern; they did contemporary. She was eventually auditioned for the Royal Ballet School. She became a soloist; she had a wonderful career at the Royal Ballet. She eventually graduated from the Royal Ballet School, founded the Gillian Lynne Dance Company, met Andrew Lloyd Webber. She's been responsible for some of the most successful musical theater productions in history, she's given pleasure to millions, and she's a multimillionaire. Somebody else might have put her on medication and told her to calm down.",
+   "reason": "A story of a misdiagnosed child who became a successful dancer has a clear reveal and satisfying ending.",
+   "signals": {
+    "shareability": 0.632,
+    "contextNeeded": 0.15,
+    "signals": {
+     "claude": 0.8,
+     "replay": 0.55,
+     "reaction": 0.0,
+     "hook": 0.7,
+     "payoff": 0.85
+    },
+    "missing": []
+   },
+   "clipUrl": "https://youtu.be/iG9CE55wbtY?t=1018",
+   "startTimestamp": "16:58",
+   "captions": "manual"
+  },
+  {
+   "videoUrl": "https://www.youtube.com/watch?v=iG9CE55wbtY",
+   "videoTitle": "Do schools kill creativity? | Sir Ken Robinson | TED",
+   "rank": 4,
+   "start": 377.11,
+   "end": 397.11,
+   "duration": 20.0,
+   "score": 0.565,
+   "title": "We don't grow into creativity, we get educated out of it",
+   "quote": "of their creative capacities. Picasso once said this, he said that all children are born artists. The problem is to remain an artist as we grow up. I believe this passionately, that we don't grow into creativity, we grow out of it. Or rather, we get educated out of it. So why is this?",
+   "reason": "A quoted Picasso line leads into a memorable thesis that stands alone without the rest of the talk.",
+   "signals": {
+    "shareability": 0.628,
+    "contextNeeded": 0.15,
+    "signals": {
+     "claude": 0.7,
+     "replay": 0.76,
+     "reaction": 0.0,
+     "hook": 0.6,
+     "payoff": 0.7
+    },
+    "missing": []
+   },
+   "clipUrl": "https://youtu.be/iG9CE55wbtY?t=377",
+   "startTimestamp": "6:17",
+   "captions": "manual"
+  },
+  {
+   "videoUrl": "https://www.youtube.com/watch?v=iG9CE55wbtY",
+   "videoTitle": "Do schools kill creativity? | Sir Ken Robinson | TED",
+   "rank": 5,
+   "start": 1106.94,
+   "end": 1127.86,
+   "duration": 20.92,
+   "score": 0.426,
+   "title": "If all humans disappeared, life would flourish",
+   "quote": "There was a wonderful quote by Jonas Salk, who said, \"If all the insects were to disappear from the Earth, within 50 years, all life on Earth would end. If all human beings disappeared from the Earth, within 50 years, all forms of life would flourish.\" And he's right. What TED",
+   "reason": "A quoted Jonas Salk line with a provocative contrast gives a strong, self-contained reflection.",
+   "signals": {
+    "shareability": 0.53,
+    "contextNeeded": 0.25,
+    "signals": {
+     "claude": 0.6,
+     "replay": 0.6,
+     "reaction": 0.0,
+     "hook": 0.6,
+     "payoff": 0.65
+    },
+    "missing": []
+   },
+   "clipUrl": "https://youtu.be/iG9CE55wbtY?t=1106",
+   "startTimestamp": "18:26",
+   "captions": "manual"
+  }
+ ],
+ "ledger": {
+  "videoUrl": "https://www.youtube.com/watch?v=iG9CE55wbtY",
+  "status": "ok",
+  "clips": 5,
+  "model": "claude-haiku-5-5",
+  "calls": 1,
+  "replayedCalls": 0,
+  "inputTokens": 8756,
+  "outputTokens": 775,
+  "aiUsd": 0.00126,
+  "capUsd": 0.02,
+  "notes": []
+ }
+}
