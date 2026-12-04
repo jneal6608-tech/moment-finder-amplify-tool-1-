@@ -80,3 +80,10 @@ def test_read_settings():
         read_settings({"videoUrls": []})
     with pytest.raises(ValueError, match="smaller"):
         read_settings({"videoUrls": ["a"], "minClipSeconds": 60, "maxClipSeconds": 30})
+
+
+def test_missing_api_key_is_a_config_error(monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setattr(llm, "_client", None)
+    with pytest.raises(llm.ConfigError):
+        llm.find_candidates("[0.0] hello", llm.Ledger())  # raises before any network use

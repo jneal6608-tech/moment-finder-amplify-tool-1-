@@ -108,7 +108,11 @@ def _get_client():
     if _client is None:
         import anthropic
 
-        kwargs = {}
+        if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
+            # Without this the SDK raises a TypeError per request, which would report every video as "internal".
+            raise ConfigError("ANTHROPIC_API_KEY is not set")
+        # Pin the real API: an inherited ANTHROPIC_BASE_URL (e.g. from a dev sandbox) must not redirect the calls.
+        kwargs = {"base_url": os.environ.get("MF_ANTHROPIC_BASE_URL", "https://api.anthropic.com")}
         if proxy := os.environ.get("MF_ANTHROPIC_PROXY"):  # local dev only: route through an HTTPS proxy
             kwargs["http_client"] = anthropic.DefaultHttpxClient(proxy=proxy)
         _client = anthropic.Anthropic(max_retries=3, timeout=120, **kwargs)
