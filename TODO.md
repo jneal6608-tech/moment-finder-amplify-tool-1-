@@ -1,0 +1,61 @@
+# Moment Finder: shared to-do list
+
+One list for every session. It lives on the default branch (`claude/amazing-davinci-xupojl`), so the newest copy is
+always `origin/claude/amazing-davinci-xupojl:TODO.md`. The rules for working from it are in `CLAUDE.md`.
+
+Tags: `[ ]` open · `[~ <branch> <date>]` claimed, in progress · `[x <date>]` done · `★` stop and report to the
+owner before going past it · `$` spends real money (Claude API or Apify).
+
+## Up next: a session may do these without asking, top to bottom
+
+- [ ] **Fix quotes that end mid-sentence.** In the recorded TED run (`tests/fixtures/runs/iG9CE55wbtY.json`), clip #2
+  ends "...And we run our companies like". Find why `snap_to_words` stopped there (manual captions have
+  interpolated word times) and fix it, with an offline test from the fixture. Update the replay fixture only by
+  re-ranking offline, not by a new Claude call.
+- [ ] **Validate the Actor schemas** (`.actor/*.json`) with the Apify CLI (`apify validate-schema`, or its
+  current equivalent) and fix any problems. No login needed.
+- [ ] **Check the Docker build** if Docker is available in the session (`docker build .`). If not, mark this item
+  blocked with the reason and move on.
+- [ ] **Find out from Apify's docs how platform usage is billed under pay-per-event** (who pays the compute: the
+  developer or the buyer?), and note the answer and sources in `docs/cost-and-caps.md`. The README's pricing
+  section depends on it.
+
+## Waiting on the owner
+
+- [ ] **Decide the per-video cap and up-front headroom.** See `docs/cost-and-caps.md`. Now: cap $0.02, headroom 0.6
+  (≈2 h max). Options: headroom 0.8 (≈2.6–2.8 h at $0.02) or cap $0.05 (≈5 h).
+- [ ] **Fill `eval/known_moments.csv`** with about 30 videos (see `eval/README.md`).
+- [ ] **Create the Apify account**, then tell a session it exists (it will then ask for the token).
+- [ ] **Decide whether to hide `COST_LEDGER` from buyers.** It sits in the run's own key-value store, so whoever runs
+  the Actor can see the AI cost per video.
+- [ ] **Optional tidy-up:** rename the default branch to `main`, and delete the leftover branches
+  `claude/lucid-meitner-dv4lls` and `claude/blissful-faraday-a32uha` (both are already covered by the default branch).
+
+## Unblocks when the owner's items above are done
+
+- [ ] ★ $ **Run the evaluation** (needs the filled CSV, and `ANTHROPIC_API_KEY` or `MF_ANTHROPIC_API_KEY` in the
+  session): `python eval/run_eval.py --record`, then `--tune`. Report the hit-rate and cost table to the owner. Change
+  `SHARE_WEIGHTS` only if the held-out half also improves.
+- [ ] ★ $ **Caption fetch on Apify's servers** (needs the Apify account): 10 videos with no proxy, datacenter proxy and
+  residential proxy. Report the success rate and cost per video. Set the proxy default from the result.
+- [ ] $ **Measure the platform cost and run time per video on Apify.** Pick the default memory in `.actor/actor.json`
+  and check the README's speed and cost claims against the result.
+- [ ] ★ **Prepare publishing:** a private `apify push`, `ANTHROPIC_API_KEY` as a secret Actor environment variable,
+  pay-per-event pricing with one event `video-analyzed` at $0.20. Never make the Actor public or run a public push
+  without the owner's explicit go-ahead.
+- [ ] ★ $ **Definition of done:** run on the Apify platform on the 30 eval videos. Report a table of hit rate and
+  cost per video. Average AI + platform cost must be ≤ $0.02. Show that the cost cap works.
+
+## Done
+
+- [x 2026-12-04] Step 1 (local part): caption-fetch spike from a data-center IP. yt-dlp got 10/10;
+  youtube-transcript-api got 1/10. See `spike/RESULTS.md`.
+- [x 2026-12-04] Step 2: scaffold (Actor files, schemas, Dockerfile, CLAUDE.md, .gitignore).
+- [x 2026-12-04] Step 3: ported the score blend and timing helpers, with tests.
+- [x 2026-12-05] Step 4 ★: pipeline end to end. Live run on the TED talk: 5 clips, 1 Haiku call, 8,756 in / 775 out
+  tokens, $0.00126. Recorded and replayed offline in `tests/test_e2e_replay.py`.
+- [x 2026-12-05] Step 5: eval harness built (`eval/`). The run itself waits on the owner's CSV.
+- [x 2026-12-05] Cap analysis: `docs/cost-and-caps.md`. The input-token estimate was recalibrated to the measured
+  2.3 chars/token.
+- [x 2026-12-05] Step 6: Store README drafted; clearer error messages; videos skipped by the spending limit now get a
+  row.

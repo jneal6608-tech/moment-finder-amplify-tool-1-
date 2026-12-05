@@ -15,6 +15,7 @@ from .timing import fmt_ts
 from .transcript import VideoError, fetch_video, video_id
 
 EVENT = "video-analyzed"
+NOT_CHARGED = "You were not charged for this video."
 PLATFORM_USD_PER_CU = 0.30  # assumption: Apify compute unit price; check against the account's plan
 
 
@@ -42,7 +43,8 @@ async def process(url: str, cfg: dict, proxy_cfg, fixtures: Fixtures | None, led
     video = await asyncio.to_thread(fetch_video, url, cfg["language"], proxy_url, fixtures)
     moments = await asyncio.to_thread(find_moments, video, cfg["want"], cfg["length"], ledger, fixtures)
     if not moments:
-        raise VideoError("no_moments", "No clip-worthy moments were found in this video.")
+        raise VideoError("no_moments", "No moment in this video was strong enough to clip (it may be mostly music, "
+                                        "silence or filler).")
     rows = [{
         "videoUrl": video.url, "videoTitle": video.title, "rank": i, "start": m.start, "end": m.end,
         "duration": round(m.end - m.start, 2), "score": m.score, "title": m.title, "quote": m.quote,
@@ -71,7 +73,12 @@ async def main() -> None:
         for idx, url in enumerate(cfg["urls"]):
             limit = charging.calculate_max_event_charge_count_within_limit(EVENT)
             if limit is not None and limit <= 0:
-                Actor.log.warning("Your maximum charge for this run is reached, so the remaining videos were skipped.")
+                skipped = cfg["urls"][idx:]
+                Actor.log.warning("Your maximum charge for this run is reached, so %d video(s) were skipped.",
+                                  len(skipped))
+                await Actor.push_data([{"videoUrl": u, "errorCode": "spending_limit",
+                                        "error": "Skipped: this run reached the maximum charge you set. "
+                                                 f"{NOT_CHARGED}"} for u in skipped])
                 break
             await Actor.set_status_message(f"Video {idx + 1}/{len(cfg['urls'])}: {url}")
             t0 = time.monotonic()
@@ -87,7 +94,7 @@ async def main() -> None:
                 Actor.log.info("%s: %d clips, AI cost $%.4f", url, len(rows), ledger.usd)
             except VideoError as e:
                 entry.update(status="failed", errorCode=e.code, error=e.message)
-                await Actor.push_data({"videoUrl": url, "error": e.message, "errorCode": e.code})
+                await Actor.push_data({"videoUrl": url, "error": f"{e.message} {NOT_CHARGED}", "errorCode": e.code})
                 ledger_out["totals"]["failed"] += 1
                 Actor.log.warning("%s: %s", url, e.message)
             except llm.ConfigError as e:

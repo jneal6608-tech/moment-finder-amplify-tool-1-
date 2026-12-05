@@ -157,7 +157,7 @@ def pick_track(info: dict, language: str | None) -> tuple[str, str, str]:
 def _map_error(msg: str) -> VideoError:
     m = msg.lower()
     if "private video" in m:
-        return VideoError("private", "This video is private.")
+        return VideoError("private", "This video is private. Moment Finder can read public and unlisted videos.")
     if "confirm your age" in m or "age-restricted" in m:
         return VideoError("age_restricted", "This video is age-restricted, so its captions can't be read.")
     if "not available in your country" in m or "geo" in m and "block" in m:
@@ -167,7 +167,8 @@ def _map_error(msg: str) -> VideoError:
         return VideoError("blocked", "YouTube blocked the request. Try again, or turn on Apify Proxy "
                                      "(Advanced > Proxy).")
     if "members-only" in m or "join this channel" in m:
-        return VideoError("members_only", "This video is for channel members only.")
+        return VideoError("members_only", "This video is for channel members only. Moment Finder can read public and "
+                                            "unlisted videos.")
     if "unavailable" in m or "removed" in m or "does not exist" in m:
         return VideoError("unavailable", "This video is unavailable (removed, or the link is wrong).")
     return VideoError("fetch_failed", "Could not read this video from YouTube. Check the link and try again.")

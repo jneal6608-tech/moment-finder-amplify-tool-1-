@@ -12,3 +12,12 @@ YouTube URL -> best short-clip moments. Sold on the Apify Store, pay-per-event `
   (no chat/viewer-clip signals, bible, core.llm, audio/video pipeline or prompts).
 - Tune `SHARE_WEIGHTS` with `eval/`, not by feel.
 - Do not `apify push` publicly or set the Actor public without explicit approval.
+
+## Shared to-do list (`TODO.md`)
+- The newest list is on the default branch `claude/amazing-davinci-xupojl`. Run `git fetch origin` and read
+  `origin/claude/amazing-davinci-xupojl:TODO.md` at the start of a session.
+- After the owner's request, work down "Up next" one item at a time. Skip items claimed by another branch, stop at
+  ★ items, and leave the owner's items to the owner. Report what you did and what is next.
+- Mark an item `[~ <your branch> <date>]` when you start it, and `[x <date>]` with a one-line result when it is done.
+  Run the tests first. Add any new items you find. Commit and push to your own branch.
+- Update the default branch only when the owner says so in the session, and only as a fast-forward. Never force-push.

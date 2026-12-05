@@ -72,7 +72,7 @@ def usd(input_tokens: int, output_tokens: int) -> float:
 
 
 def estimate_input_tokens(text: str) -> int:
-    return len(text) // 3 + 400  # transcripts with timestamps run ~3-4 chars per token; +system prompt
+    return int(len(text) / 2.3) + 450  # measured: ~2.3 chars/token for timed transcripts; +system prompt/schema
 
 
 @dataclass
