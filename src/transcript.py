@@ -164,8 +164,7 @@ def _map_error(msg: str) -> VideoError:
         return VideoError("region_blocked", "This video is blocked in the region the request came from. "
                                             "Try again with a proxy in another country (Advanced > Proxy).")
     if "not a bot" in m or "429" in m or "too many requests" in m:
-        return VideoError("blocked", "YouTube blocked the request. Try again, or turn on Apify Proxy "
-                                     "(Advanced > Proxy).")
+        return VideoError("blocked", BLOCKED_MSG)
     if "members-only" in m or "join this channel" in m:
         return VideoError("members_only", "This video is for channel members only. Moment Finder can read public and "
                                             "unlisted videos.")
@@ -174,9 +173,36 @@ def _map_error(msg: str) -> VideoError:
     return VideoError("fetch_failed", "Could not read this video from YouTube. Check the link and try again.")
 
 
-def _ydl_opts(proxy_url: str | None) -> dict:
+_BLOCK_RE = re.compile(r"not a bot|login_required|sign in to confirm|unusual traffic|too many requests|http error 429",
+                       re.I)
+BLOCKED_MSG = ("YouTube blocked the request from this server. Try again later, or turn on Apify Proxy "
+               "(Advanced > Proxy).")
+
+
+class _Collect:
+    """yt-dlp logger that keeps warnings, so a soft bot-check ("sign in to confirm") isn't mistaken for no captions."""
+
+    def __init__(self) -> None:
+        self.warnings: list[str] = []
+
+    def debug(self, msg: str) -> None:
+        pass
+
+    info = debug
+
+    def warning(self, msg: str) -> None:
+        self.warnings.append(msg)
+
+    def error(self, msg: str) -> None:
+        self.warnings.append(msg)
+
+    def blocked(self) -> bool:
+        return any(_BLOCK_RE.search(w) for w in self.warnings)
+
+
+def _ydl_opts(proxy_url: str | None, logger: _Collect | None = None) -> dict:
     opts: dict = {
-        "quiet": True, "no_warnings": True, "skip_download": True, "noplaylist": True,
+        "quiet": True, "no_warnings": False, "skip_download": True, "noplaylist": True, "logger": logger or _Collect(),
         "ignore_no_formats_error": True, "socket_timeout": 20,
         "extractor_args": {"youtube": {"skip": ["hls", "dash"]}},  # captions only, no format manifests
     }
@@ -202,8 +228,14 @@ def fetch_video(url: str, language: str | None = None, proxy_url: str | None = N
     err: VideoError | None = None
     for attempt in range(attempts):
         try:
-            with yt_dlp.YoutubeDL(_ydl_opts(proxy_url)) as ydl:
+            logger = _Collect()
+            with yt_dlp.YoutubeDL(_ydl_opts(proxy_url, logger)) as ydl:
                 info = ydl.extract_info(f"https://www.youtube.com/watch?v={vid}", download=False)
+                if logger.blocked() and not info.get("subtitles") and not info.get("automatic_captions"):
+                    err = VideoError("blocked", BLOCKED_MSG)
+                    log.warning("YouTube bot check for %s (attempt %d)", vid, attempt + 1)
+                    time.sleep(3 * (attempt + 1))
+                    continue
                 if info.get("live_status") in ("is_live", "is_upcoming"):
                     raise VideoError("live", "This video is live or hasn't started yet. Run it after the stream ends.")
                 if not info.get("subtitles") and not info.get("automatic_captions") and attempt + 1 < attempts:

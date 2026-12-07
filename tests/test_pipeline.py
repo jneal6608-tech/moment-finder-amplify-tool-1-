@@ -96,3 +96,36 @@ def test_api_key_falls_back_to_mf_variable(monkeypatch):
     assert llm.api_key() == "sk-ant-test-dummy"
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-primary")
     assert llm.api_key() == "sk-ant-primary"
+
+
+def test_read_settings_proxy_fallback_defaults_on():
+    assert read_settings({"videoUrls": ["a"]})["proxyFallback"] is True
+    assert read_settings({"videoUrls": ["a"], "proxyFallback": False})["proxyFallback"] is False
+
+
+def test_blocked_video_retries_through_fallback_proxy(monkeypatch, ted_talk):
+    import asyncio
+
+    from src import main
+    from src.transcript import VideoError
+
+    seen = []
+
+    def fake_fetch(url, language, proxy_url, fixtures):
+        seen.append(proxy_url)
+        if proxy_url is None:
+            raise VideoError("blocked", "blocked")
+        return ted_talk
+
+    class Cfg:
+        async def new_url(self):
+            return "http://residential.example:8000"
+
+    monkeypatch.setattr(main, "fetch_video", fake_fetch)
+    monkeypatch.setattr(main, "find_moments", lambda *a, **k: [])
+    ledger = llm.Ledger()
+    with pytest.raises(VideoError) as e:  # no moments from the stub: proves the fetch got past the block
+        asyncio.run(main.process("u", read_settings({"videoUrls": ["u"]}), None, None, ledger, Cfg()))
+    assert e.value.code == "no_moments"
+    assert seen == [None, "http://residential.example:8000"]
+    assert "residential proxy fallback used" in ledger.notes

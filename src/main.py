@@ -30,6 +30,7 @@ def read_settings(inp: dict) -> dict:
     if lo >= hi:
         raise ValueError(f"'minClipSeconds' ({lo}) must be smaller than 'maxClipSeconds' ({hi}).")
     return {"urls": urls, "want": max(1, min(20, int(inp.get("clipsPerVideo") or 5))), "length": (lo, hi),
+            "proxyFallback": inp.get("proxyFallback", True) is not False,
             "language": (inp.get("language") or "").strip() or None}
 
 
@@ -38,9 +39,31 @@ def platform_usd(seconds: float) -> float:
     return gb * seconds / 3600 * PLATFORM_USD_PER_CU
 
 
-async def process(url: str, cfg: dict, proxy_cfg, fixtures: Fixtures | None, ledger: llm.Ledger) -> list[dict]:
+async def residential_fallback(cfg: dict, inp_proxy: dict | None):
+    """Apify residential proxy for retrying blocked videos, unless off, already in use, or unavailable (local runs)."""
+    if not cfg["proxyFallback"] or "RESIDENTIAL" in ((inp_proxy or {}).get("apifyProxyGroups") or []):
+        return None
+    if not (os.environ.get("APIFY_PROXY_PASSWORD") or os.environ.get("APIFY_TOKEN")):
+        return None
+    try:
+        return await Actor.create_proxy_configuration(groups=["RESIDENTIAL"])
+    except Exception as e:  # noqa: BLE001 - no residential access on this account: run without the fallback
+        Actor.log.warning("Residential proxy fallback unavailable: %s", e)
+        return None
+
+
+async def process(url: str, cfg: dict, proxy_cfg, fixtures: Fixtures | None, ledger: llm.Ledger,
+                  fallback_cfg=None) -> list[dict]:
     proxy_url = await proxy_cfg.new_url() if proxy_cfg else None
-    video = await asyncio.to_thread(fetch_video, url, cfg["language"], proxy_url, fixtures)
+    try:
+        video = await asyncio.to_thread(fetch_video, url, cfg["language"], proxy_url, fixtures)
+    except VideoError as e:
+        if e.code not in ("blocked", "region_blocked") or fallback_cfg is None:
+            raise
+        # YouTube blocks data-center IPs from time to time: retry once through residential proxy
+        Actor.log.info("YouTube blocked %s; retrying through Apify residential proxy", url)
+        ledger.notes.append("residential proxy fallback used")
+        video = await asyncio.to_thread(fetch_video, url, cfg["language"], await fallback_cfg.new_url(), fixtures)
     moments = await asyncio.to_thread(find_moments, video, cfg["want"], cfg["length"], ledger, fixtures)
     if not moments:
         raise VideoError("no_moments", "No moment in this video was strong enough to clip (it may be mostly music, "
@@ -63,8 +86,9 @@ async def main() -> None:
             await Actor.fail(status_message=f"Invalid input: {e}")
             return
         fixtures = Fixtures.from_env()
-        proxy_cfg = await Actor.create_proxy_configuration(
-            actor_proxy_input=(await Actor.get_input() or {}).get("proxyConfiguration"))
+        inp_proxy = (await Actor.get_input() or {}).get("proxyConfiguration")
+        proxy_cfg = await Actor.create_proxy_configuration(actor_proxy_input=inp_proxy)
+        fallback_cfg = await residential_fallback(cfg, inp_proxy)
         charging = Actor.get_charging_manager()
         run_id = Actor.configuration.actor_run_id or "local"
         ledger_out: dict = {"videos": [], "totals": {"aiUsd": 0.0, "platformUsdEst": 0.0, "succeeded": 0, "failed": 0}}
@@ -85,7 +109,7 @@ async def main() -> None:
             entry: dict = {"videoUrl": url}
             ledger = llm.Ledger()
             try:
-                rows = await process(url, cfg, proxy_cfg, fixtures, ledger)
+                rows = await process(url, cfg, proxy_cfg, fixtures, ledger, fallback_cfg)
                 await Actor.push_data(rows)
                 vid = video_id(url)
                 await Actor.charge(EVENT, idempotency_key=f"{run_id}:{idx}:{vid}")  # only after a success

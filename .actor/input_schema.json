@@ -8,7 +8,9 @@
       "type": "array",
       "description": "One or more YouTube video links (watch, youtu.be, Shorts or live links). The video needs captions (auto-captions are fine).",
       "editor": "stringList",
-      "prefill": ["https://www.youtube.com/watch?v=iG9CE55wbtY"]
+      "prefill": [
+        "https://www.youtube.com/watch?v=iG9CE55wbtY"
+      ]
     },
     "clipsPerVideo": {
       "title": "Clips per video",
@@ -47,9 +49,19 @@
       "type": "object",
       "description": "Proxy used to read captions from YouTube.",
       "editor": "proxy",
-      "default": { "useApifyProxy": false },
+      "default": {
+        "useApifyProxy": false
+      },
       "sectionCaption": "Advanced"
+    },
+    "proxyFallback": {
+      "title": "Retry blocked videos through residential proxy",
+      "type": "boolean",
+      "description": "If YouTube blocks a request, retry that video once through Apify residential proxy.",
+      "default": true
     }
   },
-  "required": ["videoUrls"]
+  "required": [
+    "videoUrls"
+  ]
 }
