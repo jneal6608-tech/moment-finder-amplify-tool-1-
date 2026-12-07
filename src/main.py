@@ -16,6 +16,17 @@ from .transcript import VideoError, fetch_video, video_id
 
 EVENT = "video-analyzed"
 NOT_CHARGED = "You were not charged for this video."
+# Buyers on Apify's free plan pay nothing, but each video still costs us AI spend. Stated in the README and input form.
+FREE_PLAN_MAX_VIDEOS = 3
+FREE_PLAN_MSG = (f"Skipped: on Apify's free plan, Moment Finder analyses up to {FREE_PLAN_MAX_VIDEOS} videos per run. "
+                 "Upgrade your Apify plan to analyse more at once.")
+
+
+def free_plan_split(urls: list[str], at_home: bool, paying: bool) -> tuple[list[str], list[str]]:
+    """(urls to analyse, urls skipped by the free-plan limit). Local runs are never limited."""
+    if not at_home or paying:
+        return urls, []
+    return urls[:FREE_PLAN_MAX_VIDEOS], urls[FREE_PLAN_MAX_VIDEOS:]
 PLATFORM_USD_PER_CU = 0.30  # assumption: Apify compute unit price; check against the account's plan
 
 
@@ -92,6 +103,12 @@ async def main() -> None:
         charging = Actor.get_charging_manager()
         run_id = Actor.configuration.actor_run_id or "local"
         ledger_out: dict = {"videos": [], "totals": {"aiUsd": 0.0, "platformUsdEst": 0.0, "succeeded": 0, "failed": 0}}
+        cfg["urls"], over_limit = free_plan_split(cfg["urls"], Actor.is_at_home(),
+                                                  bool(Actor.configuration.user_is_paying))
+        if over_limit:
+            Actor.log.warning(FREE_PLAN_MSG)
+            await Actor.push_data([{"videoUrl": u, "errorCode": "free_plan_limit", "error": f"{FREE_PLAN_MSG} {NOT_CHARGED}"}
+                                   for u in over_limit])
         Actor.log.info("Analysing %d video(s)", len(cfg["urls"]))
 
         for idx, url in enumerate(cfg["urls"]):

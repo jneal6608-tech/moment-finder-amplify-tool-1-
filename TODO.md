@@ -8,14 +8,6 @@ owner before going past it · `$` spends real money (Claude API or Apify).
 
 ## Up next: a session may do these without asking, top to bottom
 
-- [ ] **Validate the Actor schemas** (`.actor/*.json`) with the Apify CLI (`apify validate-schema`, or its
-  current equivalent) and fix any problems. No login needed.
-- [ ] **Check the Docker build** if Docker is available in the session (`docker build .`). If not, mark this item
-  blocked with the reason and move on.
-- [ ] **Find out from Apify's docs how platform usage is billed under pay-per-event** (who pays the compute: the
-  developer or the buyer?), and note the answer and sources in `docs/cost-and-caps.md`. The README's pricing
-  section depends on it.
-
 - [ ] **Too-short clips: add the sentence before or after?** When Claude's pick is under `minClipSeconds`,
   `snap_to_words` now adds whole sentences *after* the payoff (TED clip #4 gains an unrelated line). Try adding the
   setup sentence *before* instead, and keep whichever scores better in the eval. Needs the eval data first.
@@ -34,6 +26,8 @@ owner before going past it · `$` spends real money (Claude API or Apify).
   (≈2 h max). Options: headroom 0.8 (≈2.6–2.8 h at $0.02) or cap $0.05 (≈5 h).
 - [ ] **Fill `eval/known_moments.csv`** with about 30 videos (see `eval/README.md`).
 - [ ] **Create the Apify account**, then tell a session it exists (it will then ask for the token).
+- [ ] **Confirm the free-plan limit** (now 3 videos per run for buyers on Apify's free plan; they pay nothing but
+  still cost AI spend). See `docs/cost-and-caps.md`.
 - [ ] **Decide whether to hide `COST_LEDGER` from buyers.** It sits in the run's own key-value store, so whoever runs
   the Actor can see the AI cost per video.
 - [ ] **Optional tidy-up:** rename the default branch to `main`, and delete the leftover branches
@@ -48,13 +42,21 @@ owner before going past it · `$` spends real money (Claude API or Apify).
   residential proxy. Report the success rate and cost per video. Set the proxy default from the result.
 - [ ] $ **Measure the platform cost and run time per video on Apify.** Pick the default memory in `.actor/actor.json`
   and check the README's speed and cost claims against the result.
-- [ ] ★ **Prepare publishing:** a private `apify push`, `ANTHROPIC_API_KEY` as a secret Actor environment variable,
-  pay-per-event pricing with one event `video-analyzed` at $0.20. Never make the Actor public or run a public push
+- [ ] ★ **Prepare publishing** (steps in `docs/launch-day.md`): a private `apify push`, `ANTHROPIC_API_KEY` as a secret
+  Actor environment variable, pay-per-event pricing with one event `video-analyzed` at $0.20, the `apify-actor-start`
+  synthetic event on, minimum run limit $0.20. Never make the Actor public or run a public push
   without the owner's explicit go-ahead.
 - [ ] ★ $ **Definition of done:** run on the Apify platform on the 30 eval videos. Report a table of hit rate and
   cost per video. Average AI + platform cost must be ≤ $0.02. Show that the cost cap works.
 
 ## Done
+
+- [x 2026-12-07] Actor schemas valid (`apify validate-schema`: input, dataset, output).
+- [x 2026-12-07] Docker build not checked: the Docker CLI exists but no Docker daemon runs in cloud sessions. Apify builds
+  the image on push instead.
+- [x 2026-12-07] Apify PPE billing researched (`docs/cost-and-caps.md`): developer pays platform costs; profit = 0.8 ×
+  revenue − platform costs; free-plan buyers bring no revenue, so free-plan runs are now capped at 3 videos;
+  account holders must be 18+; payouts need ID verification. Launch steps in `docs/launch-day.md`.
 
 - [x 2026-12-07] Demo page for the owner's parents: real TED-talk result on a timeline with YouTube's "most replayed"
   curve, how it works, cost against price, status. Source `demo/`, page https://claude.ai/artifact/QihKJrAhXh9iyuy8yqnedK.

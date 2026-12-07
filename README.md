@@ -98,6 +98,8 @@ You can download the results as JSON, CSV or Excel, or get them through the Apif
   you are not charged.
 - **Public and unlisted videos only.** Private, members-only and age-restricted videos can't be read.
 - **Live streams** can be analysed once the stream has ended.
+- **Apify free plan:** up to 3 videos per run. Extra videos are skipped (and not charged); paid plans have no
+  per-run limit.
 - **Languages:** any language YouTube has captions for. Leave **Caption language** empty to use the video's own
   language.
 - **Moments come from what is said.** Moment Finder reads captions, not pictures, so purely visual moments
@@ -117,6 +119,7 @@ Each failed video gets a row with `error` and `errorCode`, and is not charged.
 | `too_long` | Over the length limit above |
 | `no_moments` | Nothing in the video was strong enough to clip |
 | `spending_limit` | Skipped because the run reached the maximum charge you set |
+| `free_plan_limit` | Skipped: over 3 videos in one run on Apify's free plan |
 
 ## FAQ
 

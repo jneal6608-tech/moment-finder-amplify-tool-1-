@@ -129,3 +129,12 @@ def test_blocked_video_retries_through_fallback_proxy(monkeypatch, ted_talk):
     assert e.value.code == "no_moments"
     assert seen == [None, "http://residential.example:8000"]
     assert "residential proxy fallback used" in ledger.notes
+
+
+def test_free_plan_limit_only_on_platform_for_non_paying_users():
+    from src.main import FREE_PLAN_MAX_VIDEOS, free_plan_split
+    urls = [f"u{i}" for i in range(5)]
+    assert free_plan_split(urls, at_home=False, paying=False) == (urls, [])
+    assert free_plan_split(urls, at_home=True, paying=True) == (urls, [])
+    keep, skip = free_plan_split(urls, at_home=True, paying=False)
+    assert keep == urls[:FREE_PLAN_MAX_VIDEOS] and skip == urls[FREE_PLAN_MAX_VIDEOS:]

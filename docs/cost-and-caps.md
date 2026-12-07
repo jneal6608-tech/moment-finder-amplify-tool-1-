@@ -42,3 +42,26 @@ fast podcast is refused although it would really cost about $0.010. Raising the 
 $0.02 cap and allows about 2.6–2.8 h. Raising the cap to $0.05 allows about 5 h.
 
 Re-run the simulation with: `python docs/cap_sim.py`.
+
+## How Apify bills a pay-per-event Actor (from Apify's docs, read 2026-12-07)
+
+Sources: docs.apify.com `platform/actors/publishing/monetize`, `.../monetize/pay-per-event`,
+`.../monetize/monthly-payouts`, `legal/general-terms-and-conditions`.
+
+- **The developer pays the platform usage.** "For pay-per-event Actors, Apify deducts platform usage costs from your
+  payout." That covers compute, proxy and storage. Buyers pay only the events (unless platform costs are passed on,
+  which Apify advises against).
+- **Profit = 0.8 × revenue − platform costs.** "Apify keeps 20% of your Actor's revenue as a commission." So a $0.20
+  video earns $0.16 before platform costs. Claude's API cost is billed separately by Anthropic.
+- **Free-plan buyers bring no revenue.** "Users on the free plan are excluded... They don't bring you revenue and Apify
+  covers their platform usage costs." Our AI cost for them is still ours, so free-plan runs are limited to 3 videos
+  (`FREE_PLAN_MAX_VIDEOS` in `src/main.py`). Apify requires such limits to be stated up front and handled gracefully.
+- **Enable the `apify-actor-start` synthetic event:** Apify then covers the first 5 seconds of compute of every run.
+- **The per-run spending limit** (`ACTOR_MAX_TOTAL_CHARGE_USD`) is handled by the SDK. Set a minimum
+  (`minimalMaxTotalChargeUsd`) of at least $0.20 so a buyer can't set a limit too low for one video.
+- **Losses don't spread:** a PPE Actor with negative profit in a month counts as $0, not against other Actors.
+- **Payouts need KYC:** completed billing details, a payment method, and identity verification with a photo of a legal
+  ID whose name matches. Invoices are issued on the 11th of each month for the previous month.
+- **Age:** "Personal Accounts must be created by humans, and you must be at least 18 years old."
+
+At $0.20 per video the margin is wide: $0.16 after commission, against ≤ $0.02 AI + platform budget.

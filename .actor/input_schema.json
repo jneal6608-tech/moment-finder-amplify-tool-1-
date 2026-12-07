@@ -6,7 +6,7 @@
     "videoUrls": {
       "title": "YouTube video URLs",
       "type": "array",
-      "description": "One or more YouTube video links (watch, youtu.be, Shorts or live links). The video needs captions (auto-captions are fine).",
+      "description": "One or more YouTube video links (watch, youtu.be, Shorts or live links). The video needs captions (auto-captions are fine). On Apify's free plan, up to 3 videos are analysed per run.",
       "editor": "stringList",
       "prefill": [
         "https://www.youtube.com/watch?v=iG9CE55wbtY"
