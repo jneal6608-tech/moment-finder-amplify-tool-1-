@@ -23,6 +23,11 @@ owner before going past it · `$` spends real money (Claude API or Apify).
   start of the payoff line, and snapping has to run on to the sentence end. Showing `[start-end]` per line may give
   tighter picks. It changes `PROMPT_VERSION`, so it needs a new recording: test it with the eval.
 
+- [ ] **Add more videos to the demo** (`demo/build_demo.py`, published at
+  https://claude.ai/artifact/QihKJrAhXh9iyuy8yqnedK). Blocked on 2026-12-07: YouTube rate-limits this dev server's
+  IP ("sign in to confirm you're not a bot"), so live runs fail here. Retry in a later session; if it's still blocked,
+  wait for Apify's proxy.
+
 ## Waiting on the owner
 
 - [ ] **Decide the per-video cap and up-front headroom.** See `docs/cost-and-caps.md`. Now: cap $0.02, headroom 0.6
@@ -50,6 +55,12 @@ owner before going past it · `$` spends real money (Claude API or Apify).
   cost per video. Average AI + platform cost must be ≤ $0.02. Show that the cost cap works.
 
 ## Done
+
+- [x 2026-12-07] Demo page for the owner's parents: real TED-talk result on a timeline with YouTube's "most replayed"
+  curve, how it works, cost against price, status. Source `demo/`, page https://claude.ai/artifact/QihKJrAhXh9iyuy8yqnedK.
+- [x 2026-12-07] **YouTube now blocks data-center IPs here** (0/3 videos; redirect to google.com/sorry). The Actor
+  reports this as `blocked` (it used to say "no captions") and retries once through Apify residential proxy when one
+  is available (`proxyFallback`, on by default). Expect proxy costs on Apify: measure them in the Apify spike.
 
 - [x 2026-12-07] Clip ends never run into the next sentence. The tail stops before the next word; too-long clips are
   cut after a whole sentence; too-short ones gain whole sentences. TED clips #2 and #5 are fixed (re-ranked offline).
