@@ -75,8 +75,9 @@ def _ends_sentence(w: Word) -> bool:
 
 def snap_to_words(start: float, end: float, words: list[Word], duration: float, length: tuple[int, int],
                   tail_s: float = 1.2) -> tuple[float, float]:
-    """Start at the beginning of a sentence, end after a finished sentence plus a short tail,
-    inside the length range. Without punctuation (auto-captions) pauses act as sentence breaks."""
+    """Start at the beginning of a sentence, end after a finished sentence plus a short tail that never runs into
+    the next word, inside the length range. Without punctuation (auto-captions) pauses act as sentence breaks.
+    Changed from the original: the tail stops at the next word, and the length limits add or cut whole sentences."""
     lo, hi = length
     ws = sorted(words, key=lambda w: w["s"])
     inside = words_between(ws, start, end)
@@ -94,10 +95,33 @@ def snap_to_words(start: float, end: float, words: list[Word], duration: float, 
         while not _ends_sentence(ws[j]) and j + 1 < len(ws) and ws[j + 1]["e"] - start <= hi - tail_s \
                 and ws[j + 1]["s"] - ws[j]["e"] < 1.5:
             j += 1
-        end = max(end, ws[j]["e"] + tail_s)
+        # too short: add whole sentences while they fit, rather than padding into the middle of one
+        while _end_after(ws, j, tail_s) - start < lo:
+            k = _next_break(ws, j + 1)
+            if k is None or ws[k]["e"] - start > hi - tail_s:
+                break
+            j = k
+        end = max(end, _end_after(ws, j, tail_s))
     if end - start < lo:
         pad = (lo - (end - start)) / 2
         start, end = max(0.0, start - pad), end + pad
     if end - start > hi:
-        end = start + hi
+        # too long: cut after the last whole sentence that fits, else at the max length
+        fits = [k for k, w in enumerate(ws) if start + lo <= w["e"] <= start + hi and _ends_sentence(w)]
+        end = min(_end_after(ws, fits[-1], tail_s), start + hi) if fits else start + hi
     return round(start, 2), round(min(end, duration), 2)
+
+
+def _next_break(ws: list[Word], k: int) -> int | None:
+    """Index of the next word that ends a sentence or is followed by a long pause."""
+    while k < len(ws):
+        if _ends_sentence(ws[k]) or (k + 1 < len(ws) and ws[k + 1]["s"] - ws[k]["e"] >= 1.5):
+            return k
+        k += 1
+    return None
+
+
+def _end_after(ws: list[Word], j: int, tail_s: float) -> float:
+    """End time after word j plus a short tail that stops before the next word starts."""
+    nxt = ws[j + 1]["s"] - 0.05 if j + 1 < len(ws) else float("inf")
+    return max(ws[j]["e"], min(ws[j]["e"] + tail_s, nxt))

@@ -4,7 +4,7 @@
    "https://www.youtube.com/watch?v=iG9CE55wbtY"
   ]
  },
- "note": "Recorded live with `MF_FIXTURES=record apify run` (real Claude call). Ledger is the live run's; on replay replayedCalls equals calls.",
+ "note": "Recorded live with `MF_FIXTURES=record apify run` (real Claude call). Ledger is the live run's; on replay replayedCalls equals calls. Rows re-ranked offline (no new Claude call) after the clip-end snapping fix, 2026-12-07.",
  "rows": [
   {
    "videoUrl": "https://www.youtube.com/watch?v=iG9CE55wbtY",
@@ -38,11 +38,11 @@
    "videoTitle": "Do schools kill creativity? | Sir Ken Robinson | TED",
    "rank": 2,
    "start": 335.55,
-   "end": 366.13,
-   "duration": 30.58,
+   "end": 364.93,
+   "duration": 29.38,
    "score": 0.612,
    "title": "Kids aren't frightened of being wrong, adults are",
-   "quote": "What these things have in common is that kids will take a chance. If they don't know, they'll have a go. Am I right? They're not frightened of being wrong. I don't mean to say that being wrong is the same thing as being creative. What we do know is, if you're not prepared to be wrong, you'll never come up with anything original -- if you're not prepared to be wrong. And by the time they get to be adults, most kids have lost that capacity. They have become frightened of being wrong. And we run our companies like",
+   "quote": "What these things have in common is that kids will take a chance. If they don't know, they'll have a go. Am I right? They're not frightened of being wrong. I don't mean to say that being wrong is the same thing as being creative. What we do know is, if you're not prepared to be wrong, you'll never come up with anything original -- if you're not prepared to be wrong. And by the time they get to be adults, most kids have lost that capacity. They have become frightened of being wrong.",
    "reason": "A clear claim about children and mistakes is built up and then resolved with a concrete insight about lost creative capacity.",
    "signals": {
     "shareability": 0.695,
@@ -91,12 +91,12 @@
    "videoUrl": "https://www.youtube.com/watch?v=iG9CE55wbtY",
    "videoTitle": "Do schools kill creativity? | Sir Ken Robinson | TED",
    "rank": 4,
-   "start": 377.11,
-   "end": 397.11,
-   "duration": 20.0,
+   "start": 379.15,
+   "end": 399.91,
+   "duration": 20.76,
    "score": 0.565,
    "title": "We don't grow into creativity, we get educated out of it",
-   "quote": "of their creative capacities. Picasso once said this, he said that all children are born artists. The problem is to remain an artist as we grow up. I believe this passionately, that we don't grow into creativity, we grow out of it. Or rather, we get educated out of it. So why is this?",
+   "quote": "Picasso once said this, he said that all children are born artists. The problem is to remain an artist as we grow up. I believe this passionately, that we don't grow into creativity, we grow out of it. Or rather, we get educated out of it. So why is this? I lived in Stratford-on-Avon until about five years ago.",
    "reason": "A quoted Picasso line leads into a memorable thesis that stands alone without the rest of the talk.",
    "signals": {
     "shareability": 0.628,
@@ -110,8 +110,8 @@
     },
     "missing": []
    },
-   "clipUrl": "https://youtu.be/iG9CE55wbtY?t=377",
-   "startTimestamp": "6:17",
+   "clipUrl": "https://youtu.be/iG9CE55wbtY?t=379",
+   "startTimestamp": "6:19",
    "captions": "manual"
   },
   {
@@ -119,11 +119,11 @@
    "videoTitle": "Do schools kill creativity? | Sir Ken Robinson | TED",
    "rank": 5,
    "start": 1106.94,
-   "end": 1127.86,
-   "duration": 20.92,
+   "end": 1127.34,
+   "duration": 20.4,
    "score": 0.426,
    "title": "If all humans disappeared, life would flourish",
-   "quote": "There was a wonderful quote by Jonas Salk, who said, \"If all the insects were to disappear from the Earth, within 50 years, all life on Earth would end. If all human beings disappeared from the Earth, within 50 years, all forms of life would flourish.\" And he's right. What TED",
+   "quote": "There was a wonderful quote by Jonas Salk, who said, \"If all the insects were to disappear from the Earth, within 50 years, all life on Earth would end. If all human beings disappeared from the Earth, within 50 years, all forms of life would flourish.\" And he's right.",
    "reason": "A quoted Jonas Salk line with a provocative contrast gives a strong, self-contained reflection.",
    "signals": {
     "shareability": 0.53,

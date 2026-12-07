@@ -45,7 +45,7 @@ def test_snap_starts_and_ends_on_sentences():
     s, e = snap_to_words(words[4]["s"] + 0.1, words[9]["s"], words, 100.0, (1, 60))
     assert s <= words[3]["s"]  # backs up to "Here"
     assert s > words[2]["s"]   # but not into the previous sentence
-    assert e >= words[12]["e"]  # runs on to "lot."
+    assert words[11]["e"] <= e < words[12]["s"]  # runs on to "lot." and stops before "Then"
 
 
 def test_snap_uses_pauses_without_punctuation():
@@ -66,3 +66,33 @@ def test_words_between_and_fmt_ts():
     words = make_words("a b c d")
     assert [w["w"] for w in words_between(words, 0.3, 0.9)] == ["b", "c"]
     assert fmt_ts(75) == "1:15" and fmt_ts(3725) == "1:02:05"
+
+
+def test_tail_never_runs_into_the_next_sentence():
+    words = make_words("The payoff line ends here. And the next one starts right away.")
+    s, e = snap_to_words(0.0, words[3]["s"], words, 100.0, (1, 60))
+    assert e < words[5]["s"]  # stops before "And"
+    assert e >= words[4]["e"]  # but keeps "here."
+
+
+def test_too_long_cuts_after_a_whole_sentence():
+    words = make_words(" ".join(["One two three four five six seven eight nine ten."] * 30), step=0.5)
+    s, e = snap_to_words(0.0, 200.0, words, 200.0, (20, 30))
+    assert 20 <= e - s <= 30
+    last = [w for w in words if w["s"] <= e][-1]
+    assert last["w"] == "ten."
+
+
+def test_too_short_adds_whole_sentences():
+    words = make_words(" ".join(["Short sentence here."] * 40), step=0.4)
+    s, e = snap_to_words(0.0, 1.0, words, 100.0, (10, 30))
+    assert e - s >= 10
+    last = [w for w in words if w["s"] <= e][-1]
+    assert last["w"] == "here."
+
+
+def test_recorded_ted_clip_two_ends_on_a_sentence(ted_talk):
+    # Claude's end (362.5) is the start of the payoff line; the clip must keep that line and stop before "And we run".
+    s, e = snap_to_words(335.7, 362.5, ted_talk.words, ted_talk.duration, (20, 60))
+    quote = " ".join(w["w"] for w in words_between(ted_talk.words, s, e))
+    assert quote.endswith("frightened of being wrong.")

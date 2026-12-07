@@ -8,10 +8,6 @@ owner before going past it · `$` spends real money (Claude API or Apify).
 
 ## Up next: a session may do these without asking, top to bottom
 
-- [ ] **Fix quotes that end mid-sentence.** In the recorded TED run (`tests/fixtures/runs/iG9CE55wbtY.json`), clip #2
-  ends "...And we run our companies like". Find why `snap_to_words` stopped there (manual captions have
-  interpolated word times) and fix it, with an offline test from the fixture. Update the replay fixture only by
-  re-ranking offline, not by a new Claude call.
 - [ ] **Validate the Actor schemas** (`.actor/*.json`) with the Apify CLI (`apify validate-schema`, or its
   current equivalent) and fix any problems. No login needed.
 - [ ] **Check the Docker build** if Docker is available in the session (`docker build .`). If not, mark this item
@@ -19,6 +15,13 @@ owner before going past it · `$` spends real money (Claude API or Apify).
 - [ ] **Find out from Apify's docs how platform usage is billed under pay-per-event** (who pays the compute: the
   developer or the buyer?), and note the answer and sources in `docs/cost-and-caps.md`. The README's pricing
   section depends on it.
+
+- [ ] **Too-short clips: add the sentence before or after?** When Claude's pick is under `minClipSeconds`,
+  `snap_to_words` now adds whole sentences *after* the payoff (TED clip #4 gains an unrelated line). Try adding the
+  setup sentence *before* instead, and keep whichever scores better in the eval. Needs the eval data first.
+- [ ] **Give Claude line end times.** The transcript Claude reads shows only each line's start, so it sets `end_s` to the
+  start of the payoff line, and snapping has to run on to the sentence end. Showing `[start-end]` per line may give
+  tighter picks. It changes `PROMPT_VERSION`, so it needs a new recording: test it with the eval.
 
 ## Waiting on the owner
 
@@ -47,6 +50,9 @@ owner before going past it · `$` spends real money (Claude API or Apify).
   cost per video. Average AI + platform cost must be ≤ $0.02. Show that the cost cap works.
 
 ## Done
+
+- [x 2026-12-07] Clip ends never run into the next sentence. The tail stops before the next word; too-long clips are
+  cut after a whole sentence; too-short ones gain whole sentences. TED clips #2 and #5 are fixed (re-ranked offline).
 
 - [x 2026-12-04] Step 1 (local part): caption-fetch spike from a data-center IP. yt-dlp got 10/10;
   youtube-transcript-api got 1/10. See `spike/RESULTS.md`.
